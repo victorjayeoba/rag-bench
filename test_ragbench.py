@@ -13,6 +13,8 @@ def test_metrics():
     assert abs(precision_at_k(r, {"a.md"}, 2) - 0.5) < 1e-9
     assert mrr(r, {"b.md"}) == 0.5
     assert mrr(r, {"zzz.md"}) == 0.0
+    assert precision_at_k([], {"a.md"}, 3) == 0.0        # retrieved nothing -> 0, not nan
+    assert recall_at_k([], {"a.md"}, 3) == 0.0
     # recall is monotonic non-decreasing in k
     rr = [recall_at_k(r, {"c.md"}, k) for k in range(1, 4)]
     assert rr == sorted(rr)

@@ -1,16 +1,32 @@
-{"query": "how many days of annual leave do I get", "relevant_ids": ["leave-policy.md"]}
-{"query": "can I carry unused holiday into next year", "relevant_ids": ["leave-policy.md"]}
-{"query": "do I need a doctor's note for being off sick", "relevant_ids": ["leave-policy.md"]}
-{"query": "how long is paid parental leave for a primary caregiver", "relevant_ids": ["leave-policy.md"]}
-{"query": "what is the deadline for submitting an expense claim", "relevant_ids": ["expenses.md"]}
-{"query": "do I need a receipt for a small purchase", "relevant_ids": ["expenses.md"]}
-{"query": "what is the hotel spend limit in Lagos", "relevant_ids": ["expenses.md"]}
-{"query": "when will my reimbursement actually be paid", "relevant_ids": ["expenses.md"]}
-{"query": "when does IT set up a laptop for someone starting", "relevant_ids": ["onboarding.md"]}
-{"query": "how long is probation", "relevant_ids": ["onboarding.md"]}
-{"query": "what do I need to bring to get a building access card", "relevant_ids": ["onboarding.md"]}
-{"query": "is MFA required on my accounts", "relevant_ids": ["security.md"]}
-{"query": "minimum password length", "relevant_ids": ["security.md"]}
-{"query": "my laptop was stolen, what do I do", "relevant_ids": ["security.md", "onboarding.md"]}
-{"query": "can I keep confidential files in my personal Google Drive", "relevant_ids": ["security.md"]}
-{"query": "what should I do about a suspicious email", "relevant_ids": ["security.md"]}
+{"query": "how many days of annual leave do I get", "relevant_ids": ["leave-policy.md"], "type": "keyword"}
+{"query": "can I carry unused annual leave into next year", "relevant_ids": ["leave-policy.md"], "type": "keyword"}
+{"query": "medical certificate for sick leave", "relevant_ids": ["leave-policy.md"], "type": "keyword"}
+{"query": "paid parental leave primary caregiver weeks", "relevant_ids": ["leave-policy.md"], "type": "keyword"}
+{"query": "deadline for submitting an expense claim", "relevant_ids": ["expenses.md"], "type": "keyword"}
+{"query": "hotel spend cap in Lagos per night", "relevant_ids": ["expenses.md"], "type": "keyword"}
+{"query": "itemised receipt mandatory above what amount", "relevant_ids": ["expenses.md"], "type": "keyword"}
+{"query": "multi-factor authentication mandatory", "relevant_ids": ["security.md"], "type": "keyword"}
+{"query": "minimum password length characters", "relevant_ids": ["security.md"], "type": "keyword"}
+{"query": "full-disk encryption on laptops", "relevant_ids": ["security.md"], "type": "keyword"}
+{"query": "probation lasts how long", "relevant_ids": ["onboarding.md"], "type": "keyword"}
+{"query": "P1 incident acknowledgement time", "relevant_ids": ["it-support.md"], "type": "keyword"}
+{"query": "core hours for remote work", "relevant_ids": ["remote-work.md"], "type": "keyword"}
+{"query": "annual training budget amount", "relevant_ids": ["training.md"], "type": "keyword"}
+{"query": "how much time off work do I get each year", "relevant_ids": ["leave-policy.md"], "type": "paraphrase"}
+{"query": "do I need a doctor's letter if I am unwell for a week", "relevant_ids": ["leave-policy.md"], "type": "paraphrase"}
+{"query": "how long can a new mother stay away from work on full pay", "relevant_ids": ["leave-policy.md"], "type": "paraphrase"}
+{"query": "how long do I have to file for money back on a purchase", "relevant_ids": ["expenses.md"], "type": "paraphrase"}
+{"query": "is proof of purchase needed for a small item", "relevant_ids": ["expenses.md"], "type": "paraphrase"}
+{"query": "when does the money actually land in my account", "relevant_ids": ["expenses.md"], "type": "paraphrase"}
+{"query": "how many characters must my passphrase be", "relevant_ids": ["security.md"], "type": "paraphrase"}
+{"query": "someone took my work computer, who do I tell", "relevant_ids": ["security.md"], "type": "paraphrase"}
+{"query": "can I keep sensitive files in my own cloud account", "relevant_ids": ["security.md"], "type": "paraphrase"}
+{"query": "what do I do about a dodgy looking message", "relevant_ids": ["security.md"], "type": "paraphrase"}
+{"query": "how long until my job becomes permanent", "relevant_ids": ["onboarding.md"], "type": "paraphrase"}
+{"query": "what do I need to bring to get into the building", "relevant_ids": ["onboarding.md"], "type": "paraphrase"}
+{"query": "who helps me at night if the system goes down", "relevant_ids": ["it-support.md"], "type": "paraphrase"}
+{"query": "can I work from home most of the week", "relevant_ids": ["remote-work.md"], "type": "paraphrase"}
+{"query": "will the company pay for me to sit a professional exam", "relevant_ids": ["training.md"], "type": "paraphrase"}
+{"query": "when can I move up to the next level", "relevant_ids": ["performance.md"], "type": "paraphrase"}
+{"query": "do I need sign-off before buying a new tool", "relevant_ids": ["procurement.md"], "type": "paraphrase"}
+{"query": "where do I report someone treating me badly at work", "relevant_ids": ["code-of-conduct.md"], "type": "paraphrase"}

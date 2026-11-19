@@ -173,7 +173,9 @@ def precision_at_k(retrieved_docs: list[str], relevant: set[str], k: int) -> flo
     """
     n = min(k, len(retrieved_docs))
     if n == 0:
-        return float("nan")
+        return 0.0          # retrieved nothing at all -- a failure, not undefined.
+                            # BM25 legitimately returns [] when no query term matches,
+                            # and nan here silently poisons the mean.
     return sum(1 for d in retrieved_docs[:n] if d in relevant) / n
 
 
@@ -196,7 +198,23 @@ CONFIGS: dict[str, dict] = {
     "large-chunks":    {"retrieval": "hybrid", "chunk": 1600, "overlap": 200},
 }
 
-EMBEDDERS = {"hash": HashEmbedder}
+class SentenceTransformerEmbedder:
+    """Real dense embeddings, local, no API key. ~90MB model download on first use."""
+
+    def __init__(self, model: str = "sentence-transformers/all-MiniLM-L6-v2"):
+        try:
+            from sentence_transformers import SentenceTransformer
+        except ImportError:
+            raise SystemExit(
+                "needs sentence-transformers:  pip install sentence-transformers\n"
+                "(or run with --embedder hash for the offline default)")
+        self.m = SentenceTransformer(model)
+
+    def __call__(self, texts: list[str]) -> np.ndarray:
+        return self.m.encode(texts, normalize_embeddings=True, show_progress_bar=False)
+
+
+EMBEDDERS = {"hash": HashEmbedder, "minilm": SentenceTransformerEmbedder}
 # Add real ones here, e.g.:
 #   EMBEDDERS["openai"] = lambda: OpenAIEmbedder("text-embedding-3-small")
 # Any callable taking list[str] -> (n, d) L2-normalised array works.
@@ -212,6 +230,7 @@ def run_config(cfg: dict, docs_dir: Path, queries: list[dict], k: int,
     dense = DenseIndex(chunks, embedder) if mode in {"dense", "hybrid"} else None
     bm25 = BM25Index(chunks) if mode in {"bm25", "hybrid"} else None
 
+    per_query = []
     rec = prec = rr = 0.0
     for q in queries:
         if mode == "dense":
@@ -227,12 +246,33 @@ def run_config(cfg: dict, docs_dir: Path, queries: list[dict], k: int,
                 seen.add(d)
                 ordered.append(d)
         relevant = set(q["relevant_ids"])
-        rec += recall_at_k(ordered, relevant, k)
-        prec += precision_at_k(ordered, relevant, k)
-        rr += mrr(ordered, relevant)
+        r, p, m = (recall_at_k(ordered, relevant, k),
+                   precision_at_k(ordered, relevant, k),
+                   mrr(ordered, relevant))
+        rec += r
+        prec += p
+        rr += m
+        per_query.append({"query": q["query"], "type": q.get("type", "untyped"),
+                          "recall": r, "mrr": m, "hit": m > 0, "top": ordered[:k]})
     n = len(queries)
     return {"n_chunks": len(chunks), f"recall@{k}": rec / n,
-            f"precision@{k}": prec / n, "MRR": rr / n}
+            f"precision@{k}": prec / n, "MRR": rr / n, "per_query": per_query}
+
+
+def by_type(per_query: list[dict], key: str = "recall") -> dict[str, float]:
+    """Averages split by query type -- an overall mean hides where a config wins."""
+    groups: dict[str, list[float]] = {}
+    for r in per_query:
+        groups.setdefault(r["type"], []).append(r[key])
+    return {t: sum(v) / len(v) for t, v in sorted(groups.items())}
+
+
+def head_to_head(a: list[dict], b: list[dict]) -> dict:
+    """Queries A got right that B missed, and vice versa. Averages hide trades."""
+    a_only = [x["query"] for x, y in zip(a, b) if x["hit"] and not y["hit"]]
+    b_only = [y["query"] for x, y in zip(a, b) if y["hit"] and not x["hit"]]
+    return {"a_only": a_only, "b_only": b_only,
+            "both": sum(1 for x, y in zip(a, b) if x["hit"] and y["hit"])}
 
 
 def load_queries(path: Path) -> list[dict]:
