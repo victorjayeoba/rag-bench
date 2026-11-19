@@ -179,6 +179,27 @@ def precision_at_k(retrieved_docs: list[str], relevant: set[str], k: int) -> flo
     return sum(1 for d in retrieved_docs[:n] if d in relevant) / n
 
 
+def _norm(t: str) -> str:
+    return " ".join(t.lower().split())
+
+
+def answer_in_context(retrieved_texts: list[str], answer: str, k: int) -> float:
+    """1.0 if the literal answer text survives inside any top-k chunk.
+
+    Document-level labels cannot measure chunking -- a bigger chunk is simply
+    more likely to belong to the right document. This checks the answer is
+    actually *intact* in the retrieved text, so a chunk boundary that splits
+    it counts as the failure it is (failure mode 1).
+
+    Proxy, not truth: it misses answers the document paraphrases. For policy
+    text with literal figures and names it holds up well.
+    """
+    if not answer:
+        return float("nan")
+    a = _norm(answer)
+    return 1.0 if any(a in _norm(t) for t in retrieved_texts[:k]) else 0.0
+
+
 def mrr(retrieved_docs: list[str], relevant: set[str]) -> float:
     for rank, d in enumerate(retrieved_docs, start=1):
         if d in relevant:
@@ -190,12 +211,23 @@ def mrr(retrieved_docs: list[str], relevant: set[str]) -> float:
 # configs are DATA, not subclasses
 # --------------------------------------------------------------------------
 
+# Two families, each holding the other variable fixed. Change one thing at a
+# time or you cannot attribute the difference to anything.
 CONFIGS: dict[str, dict] = {
-    "baseline-dense":  {"retrieval": "dense", "chunk": 900, "overlap": 150},
-    "bm25-only":       {"retrieval": "bm25",  "chunk": 900, "overlap": 150},
-    "hybrid-rrf":      {"retrieval": "hybrid", "chunk": 900, "overlap": 150},
-    "small-chunks":    {"retrieval": "hybrid", "chunk": 400, "overlap": 80},
-    "large-chunks":    {"retrieval": "hybrid", "chunk": 1600, "overlap": 200},
+    # retrieval family -- chunking fixed at 900/150
+    "dense-only":   {"retrieval": "dense",  "chunk": 900, "overlap": 150},
+    "bm25-only":    {"retrieval": "bm25",   "chunk": 900, "overlap": 150},
+    "hybrid-rrf":   {"retrieval": "hybrid", "chunk": 900, "overlap": 150},
+
+    # chunking family -- retrieval fixed at hybrid
+    "chunk-300":    {"retrieval": "hybrid", "chunk": 300,  "overlap": 60},
+    "chunk-600":    {"retrieval": "hybrid", "chunk": 600,  "overlap": 120},
+    "chunk-1200":   {"retrieval": "hybrid", "chunk": 1200, "overlap": 200},
+    "chunk-2400":   {"retrieval": "hybrid", "chunk": 2400, "overlap": 300},
+
+    # overlap sweep -- size fixed at 600, the mode-1 test
+    "overlap-0":    {"retrieval": "hybrid", "chunk": 600, "overlap": 0},
+    "overlap-300":  {"retrieval": "hybrid", "chunk": 600, "overlap": 300},
 }
 
 class SentenceTransformerEmbedder:
@@ -297,7 +329,8 @@ def run_config(cfg: dict, docs_dir: Path, queries: list[dict], k: int,
     bm25 = BM25Index(chunks) if mode in {"bm25", "hybrid"} else None
 
     per_query = []
-    rec = prec = rr = 0.0
+    rec = prec = rr = ains = 0.0
+    n_ans = 0
     for q in queries:
         if mode == "dense":
             hits = dense.search(q["query"], k)
@@ -305,6 +338,7 @@ def run_config(cfg: dict, docs_dir: Path, queries: list[dict], k: int,
             hits = bm25.search(q["query"], k)
         else:
             hits = rrf([dense.search(q["query"], k * 2), bm25.search(q["query"], k * 2)], k)
+        texts = [chunks[i].text for i, _ in hits]
         docs = [chunks[i].doc for i, _ in hits]
         seen, ordered = set(), []
         for d in docs:                       # dedupe, keep best rank per doc
@@ -318,18 +352,26 @@ def run_config(cfg: dict, docs_dir: Path, queries: list[dict], k: int,
         rec += r
         prec += p
         rr += m
+        ans = answer_in_context(texts, q.get("answer", ""), k)
+        ains += 0.0 if ans != ans else ans          # nan-safe accumulate
+        n_ans += 0 if ans != ans else 1
         per_query.append({"query": q["query"], "type": q.get("type", "untyped"),
-                          "recall": r, "mrr": m, "hit": m > 0, "top": ordered[:k]})
+                          "recall": r, "mrr": m, "hit": m > 0, "top": ordered[:k],
+                          "answer_found": ans})
     n = len(queries)
     return {"n_chunks": len(chunks), f"recall@{k}": rec / n,
-            f"precision@{k}": prec / n, "MRR": rr / n, "per_query": per_query}
+            f"precision@{k}": prec / n, "MRR": rr / n,
+            f"answer@{k}": (ains / n_ans) if n_ans else float("nan"),
+            "per_query": per_query}
 
 
 def by_type(per_query: list[dict], key: str = "recall") -> dict[str, float]:
     """Averages split by query type -- an overall mean hides where a config wins."""
     groups: dict[str, list[float]] = {}
     for r in per_query:
-        groups.setdefault(r["type"], []).append(r[key])
+        v = r[key]
+        if v == v:                       # skip nan (unlabelled)
+            groups.setdefault(r["type"], []).append(v)
     return {t: sum(v) / len(v) for t, v in sorted(groups.items())}
 
 

@@ -22,21 +22,23 @@ a = ap.parse_args()
 queries = load_queries(a.queries)
 rows = {n: run_config(c, a.docs, queries, a.k, a.embedder) for n, c in CONFIGS.items()}
 
-rk, pk = f"recall@{a.k}", f"precision@{a.k}"
+rk, pk, ak = f"recall@{a.k}", f"precision@{a.k}", f"answer@{a.k}"
 types = sorted({q.get("type", "untyped") for q in queries})
 L = [f"# Retrieval ablation", "",
      f"- **{len(queries)}** labelled queries · k={a.k} · embedder=`{a.embedder}` · {dt.date.today()}",
      f"- query types: " + ", ".join(f"`{t}` ({sum(1 for q in queries if q.get('type','untyped')==t)})" for t in types),
      "", "## Overall", "",
-     f"| config | {rk} | {pk} | MRR |", "|---|---|---|---|"]
+     f"| config | chunks | {ak} | {rk} | MRR |", "|---|---|---|---|---|"]
 for n, r in rows.items():
-    L.append(f"| {n} | {r[rk]:.3f} | {r[pk]:.3f} | {r['MRR']:.3f} |")
+    L.append(f"| {n} | {r['n_chunks']} | **{r[ak]:.3f}** | {r[rk]:.3f} | {r['MRR']:.3f} |")
+L += ["", f"`{ak}` = the literal answer text survived intact inside a top-{a.k} chunk.",
+      "Document-level recall cannot see chunking; this can.", ""]
 
-L += ["", f"## recall@{a.k} by query type", "",
+L += ["", f"## answer@{a.k} by query type", "",
       "| config | " + " | ".join(f"`{t}`" for t in types) + " |",
       "|---|" + "---|" * len(types)]
 for n, r in rows.items():
-    bt = by_type(r["per_query"], "recall")
+    bt = by_type(r["per_query"], "answer_found")
     L.append(f"| {n} | " + " | ".join(f"{bt.get(t, float('nan')):.3f}" for t in types) + " |")
 
 # where does each config uniquely win?

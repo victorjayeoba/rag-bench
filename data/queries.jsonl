@@ -1,32 +1,32 @@
-{"query": "how many days of annual leave do I get", "relevant_ids": ["leave-policy.md"], "type": "keyword"}
-{"query": "can I carry unused annual leave into next year", "relevant_ids": ["leave-policy.md"], "type": "keyword"}
-{"query": "medical certificate for sick leave", "relevant_ids": ["leave-policy.md"], "type": "keyword"}
-{"query": "paid parental leave primary caregiver weeks", "relevant_ids": ["leave-policy.md"], "type": "keyword"}
-{"query": "deadline for submitting an expense claim", "relevant_ids": ["expenses.md"], "type": "keyword"}
-{"query": "hotel spend cap in Lagos per night", "relevant_ids": ["expenses.md"], "type": "keyword"}
-{"query": "itemised receipt mandatory above what amount", "relevant_ids": ["expenses.md"], "type": "keyword"}
-{"query": "multi-factor authentication mandatory", "relevant_ids": ["security.md"], "type": "keyword"}
-{"query": "minimum password length characters", "relevant_ids": ["security.md"], "type": "keyword"}
-{"query": "full-disk encryption on laptops", "relevant_ids": ["security.md"], "type": "keyword"}
-{"query": "probation lasts how long", "relevant_ids": ["onboarding.md"], "type": "keyword"}
-{"query": "P1 incident acknowledgement time", "relevant_ids": ["it-support.md"], "type": "keyword"}
-{"query": "core hours for remote work", "relevant_ids": ["remote-work.md"], "type": "keyword"}
-{"query": "annual training budget amount", "relevant_ids": ["training.md"], "type": "keyword"}
-{"query": "how much time off work do I get each year", "relevant_ids": ["leave-policy.md"], "type": "paraphrase"}
-{"query": "do I need a doctor's letter if I am unwell for a week", "relevant_ids": ["leave-policy.md"], "type": "paraphrase"}
-{"query": "how long can a new mother stay away from work on full pay", "relevant_ids": ["leave-policy.md"], "type": "paraphrase"}
-{"query": "how long do I have to file for money back on a purchase", "relevant_ids": ["expenses.md"], "type": "paraphrase"}
-{"query": "is proof of purchase needed for a small item", "relevant_ids": ["expenses.md"], "type": "paraphrase"}
-{"query": "when does the money actually land in my account", "relevant_ids": ["expenses.md"], "type": "paraphrase"}
-{"query": "how many characters must my passphrase be", "relevant_ids": ["security.md"], "type": "paraphrase"}
-{"query": "someone took my work computer, who do I tell", "relevant_ids": ["security.md"], "type": "paraphrase"}
-{"query": "can I keep sensitive files in my own cloud account", "relevant_ids": ["security.md"], "type": "paraphrase"}
-{"query": "what do I do about a dodgy looking message", "relevant_ids": ["security.md"], "type": "paraphrase"}
-{"query": "how long until my job becomes permanent", "relevant_ids": ["onboarding.md"], "type": "paraphrase"}
-{"query": "what do I need to bring to get into the building", "relevant_ids": ["onboarding.md"], "type": "paraphrase"}
-{"query": "who helps me at night if the system goes down", "relevant_ids": ["it-support.md"], "type": "paraphrase"}
-{"query": "can I work from home most of the week", "relevant_ids": ["remote-work.md"], "type": "paraphrase"}
-{"query": "will the company pay for me to sit a professional exam", "relevant_ids": ["training.md"], "type": "paraphrase"}
-{"query": "when can I move up to the next level", "relevant_ids": ["performance.md"], "type": "paraphrase"}
-{"query": "do I need sign-off before buying a new tool", "relevant_ids": ["procurement.md"], "type": "paraphrase"}
-{"query": "where do I report someone treating me badly at work", "relevant_ids": ["code-of-conduct.md"], "type": "paraphrase"}
+{"query": "how many days of annual leave do I get", "relevant_ids": ["leave-policy.md"], "type": "keyword", "answer": "20 working days of paid annual leave"}
+{"query": "can I carry unused annual leave into next year", "relevant_ids": ["leave-policy.md"], "type": "keyword", "answer": "to a maximum of 5 days"}
+{"query": "medical certificate for sick leave", "relevant_ids": ["leave-policy.md"], "type": "keyword", "answer": "longer than two consecutive days"}
+{"query": "paid parental leave primary caregiver weeks", "relevant_ids": ["leave-policy.md"], "type": "keyword", "answer": "16 weeks of paid parental leave"}
+{"query": "deadline for submitting an expense claim", "relevant_ids": ["expenses.md"], "type": "keyword", "answer": "within 30 days of the expense"}
+{"query": "hotel spend cap in Lagos per night", "relevant_ids": ["expenses.md"], "type": "keyword", "answer": "60,000 naira per night in Lagos"}
+{"query": "itemised receipt mandatory above what amount", "relevant_ids": ["expenses.md"], "type": "keyword", "answer": "above 5,000 naira"}
+{"query": "multi-factor authentication mandatory", "relevant_ids": ["security.md"], "type": "keyword", "answer": "Multi-factor authentication is mandatory on all company accounts"}
+{"query": "minimum password length characters", "relevant_ids": ["security.md"], "type": "keyword", "answer": "at least 14 characters"}
+{"query": "full-disk encryption on laptops", "relevant_ids": ["security.md"], "type": "keyword", "answer": "full-disk encryption enabled"}
+{"query": "probation lasts how long", "relevant_ids": ["onboarding.md"], "type": "keyword", "answer": "Probation lasts 3 months"}
+{"query": "P1 incident acknowledgement time", "relevant_ids": ["it-support.md"], "type": "keyword", "answer": "P1 incidents are acknowledged within 15 minutes"}
+{"query": "core hours for remote work", "relevant_ids": ["remote-work.md"], "type": "keyword", "answer": "Core hours are 10:00-16:00 WAT"}
+{"query": "annual training budget amount", "relevant_ids": ["training.md"], "type": "keyword", "answer": "annual training budget of 500,000 naira"}
+{"query": "how much time off work do I get each year", "relevant_ids": ["leave-policy.md"], "type": "paraphrase", "answer": "20 working days of paid annual leave"}
+{"query": "do I need a doctor's letter if I am unwell for a week", "relevant_ids": ["leave-policy.md"], "type": "paraphrase", "answer": "A medical certificate is required"}
+{"query": "how long can a new mother stay away from work on full pay", "relevant_ids": ["leave-policy.md"], "type": "paraphrase", "answer": "16 weeks of paid parental leave"}
+{"query": "how long do I have to file for money back on a purchase", "relevant_ids": ["expenses.md"], "type": "paraphrase", "answer": "within 30 days of the expense"}
+{"query": "is proof of purchase needed for a small item", "relevant_ids": ["expenses.md"], "type": "paraphrase", "answer": "Receipts are mandatory for any single expense above 5,000 naira"}
+{"query": "when does the money actually land in my account", "relevant_ids": ["expenses.md"], "type": "paraphrase", "answer": "paid with the next payroll run"}
+{"query": "how many characters must my passphrase be", "relevant_ids": ["security.md"], "type": "paraphrase", "answer": "at least 14 characters"}
+{"query": "someone took my work computer, who do I tell", "relevant_ids": ["security.md"], "type": "paraphrase", "answer": "reported to IT within 24 hours"}
+{"query": "can I keep sensitive files in my own cloud account", "relevant_ids": ["security.md"], "type": "paraphrase", "answer": "may not be stored on personal devices or in personal cloud accounts"}
+{"query": "what do I do about a dodgy looking message", "relevant_ids": ["security.md"], "type": "paraphrase", "answer": "Report suspected phishing using the Report Message button"}
+{"query": "how long until my job becomes permanent", "relevant_ids": ["onboarding.md"], "type": "paraphrase", "answer": "Probation lasts 3 months"}
+{"query": "what do I need to bring to get into the building", "relevant_ids": ["onboarding.md"], "type": "paraphrase", "answer": "require a passport photo"}
+{"query": "who helps me at night if the system goes down", "relevant_ids": ["it-support.md"], "type": "paraphrase", "answer": "P1 incidents page the on-call engineer"}
+{"query": "can I work from home most of the week", "relevant_ids": ["remote-work.md"], "type": "paraphrase", "answer": "remotely up to 3 days per week"}
+{"query": "will the company pay for me to sit a professional exam", "relevant_ids": ["training.md"], "type": "paraphrase", "answer": "Study leave of up to 5 days per year"}
+{"query": "when can I move up to the next level", "relevant_ids": ["performance.md"], "type": "paraphrase", "answer": "submitted during the December cycle only"}
+{"query": "do I need sign-off before buying a new tool", "relevant_ids": ["procurement.md"], "type": "paraphrase", "answer": "requires a security review before signature"}
+{"query": "where do I report someone treating me badly at work", "relevant_ids": ["code-of-conduct.md"], "type": "paraphrase", "answer": "anonymous reporting line"}
