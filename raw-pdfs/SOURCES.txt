@@ -1,0 +1,11 @@
+# Public CBN documents. Downloaded, not redistributed -- raw-pdfs/ is gitignored.
+# Deliberately includes SUPERSEDED versions: the point is that a real corpus
+# contains contradictory answers and retrieval must cope.
+https://www.cbn.gov.ng/out/2016/bpsd/approved%20guidelines%20on%20operations%20of%20electronic%20payment%20channels%20in%20nigeria.pdf
+https://www.cbn.gov.ng/out/2020/ccd/reviewed%20and%20approved%20guidelines%20on%20operations%20of%20electronic%20payment%20channels%20in%20nigeria%202020.pdf
+https://www.cbn.gov.ng/OUT/CIRCULARS/BOD/2009/REGULATORY%20FRAMEWORK%20%20FOR%20MOBILE%20PAYMENTS%20SERVICES%20IN%20NIGERIA.PDF
+https://www.cbn.gov.ng/Out/2021/CCD/Framework%20and%20Guidelines%20on%20Mobile%20Money%20Services%20in%20Nigeria%20-%20July%202021.pdf
+https://www.cbn.gov.ng/Out/2021/CCD/Supervisory%20Framework%20for%20PSBs.pdf
+https://www.cbn.gov.ng/out/2020/ccd/approved%20reviewed%20guidelines%20for%20licensing%20and%20regulation%20of%20payment%20service%20banks%20in%20nigeria-27aug2020.pdf
+https://www.cbn.gov.ng/Out/2021/FPRD/eNairaCircularAndGuidelines%20FINAL.pdf
+https://www.cbn.gov.ng/Out/2023/CCD/CBN%20Customer%20Due%20diligence%20Reg.%202023-combined.pdf

@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .venv/
 .embcache.json
+raw-pdfs/*.pdf
+raw-pdfs/*.PDF
+data/docs-*/
