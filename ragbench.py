@@ -330,7 +330,7 @@ def run_config(cfg: dict, docs_dir: Path, queries: list[dict], k: int,
 
     per_query = []
     rec = prec = rr = ains = 0.0
-    n_ans = 0
+    n_ans = n_scored = 0
     for q in queries:
         if mode == "dense":
             hits = dense.search(q["query"], k)
@@ -349,20 +349,51 @@ def run_config(cfg: dict, docs_dir: Path, queries: list[dict], k: int,
         r, p, m = (recall_at_k(ordered, relevant, k),
                    precision_at_k(ordered, relevant, k),
                    mrr(ordered, relevant))
-        rec += r
-        prec += p
-        rr += m
+        if r == r:                  # negatives have no relevant docs -> nan.
+            rec += r                # Skip them instead of letting nan poison
+            prec += p               # the mean of the answerable queries.
+            rr += m
+            n_scored += 1
         ans = answer_in_context(texts, q.get("answer", ""), k)
         ains += 0.0 if ans != ans else ans          # nan-safe accumulate
         n_ans += 0 if ans != ans else 1
         per_query.append({"query": q["query"], "type": q.get("type", "untyped"),
                           "recall": r, "mrr": m, "hit": m > 0, "top": ordered[:k],
-                          "answer_found": ans})
-    n = len(queries)
+                          "answer_found": ans,
+                          "top_score": float(hits[0][1]) if hits else 0.0})
+    n = max(n_scored, 1)
     return {"n_chunks": len(chunks), f"recall@{k}": rec / n,
             f"precision@{k}": prec / n, "MRR": rr / n,
             f"answer@{k}": (ains / n_ans) if n_ans else float("nan"),
             "per_query": per_query}
+
+
+def refusal_separation(per_query: list[dict]) -> dict | None:
+    """Can a score threshold tell answerable queries from unanswerable ones?
+
+    Negative queries have no answer in the corpus, so the correct behaviour is
+    to refuse. That is only possible if their top retrieval score sits below
+    the answerable ones. If the two overlap, no threshold exists and the system
+    cannot refuse -- it can only guess fluently.
+
+    Scores are not comparable ACROSS configs (cosine, BM25 and RRF use
+    different scales); only within one.
+    """
+    pos = [r["top_score"] for r in per_query if r["type"] != "negative"]
+    neg = [r["top_score"] for r in per_query if r["type"] == "negative"]
+    if not neg or not pos:
+        return None
+    best = (-1, 0.0)
+    for th in sorted({*pos, *neg}):
+        correct = sum(1 for s in pos if s >= th) + sum(1 for s in neg if s < th)
+        if correct > best[0]:
+            best = (correct, th)
+    correct, th = best
+    return {"threshold": th, "accuracy": correct / (len(pos) + len(neg)),
+            "mean_answerable": sum(pos) / len(pos), "mean_negative": sum(neg) / len(neg),
+            "false_answers": sum(1 for s in neg if s >= th),
+            "false_refusals": sum(1 for s in pos if s < th),
+            "n_pos": len(pos), "n_neg": len(neg)}
 
 
 def by_type(per_query: list[dict], key: str = "recall") -> dict[str, float]:

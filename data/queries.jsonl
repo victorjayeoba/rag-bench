@@ -30,3 +30,11 @@
 {"query": "when can I move up to the next level", "relevant_ids": ["performance.md"], "type": "paraphrase", "answer": "submitted during the December cycle only"}
 {"query": "do I need sign-off before buying a new tool", "relevant_ids": ["procurement.md"], "type": "paraphrase", "answer": "requires a security review before signature"}
 {"query": "where do I report someone treating me badly at work", "relevant_ids": ["code-of-conduct.md"], "type": "paraphrase", "answer": "anonymous reporting line"}
+{"query": "what is the CBN policy on cryptocurrency trading by banks", "relevant_ids": [], "type": "negative", "answer": ""}
+{"query": "what is the cheque clearing cycle in Nigeria", "relevant_ids": [], "type": "negative", "answer": ""}
+{"query": "what are the rules for pension fund administrators", "relevant_ids": [], "type": "negative", "answer": ""}
+{"query": "what is the agricultural credit guarantee scheme", "relevant_ids": [], "type": "negative", "answer": ""}
+{"query": "what are the licensing rules for insurance brokers", "relevant_ids": [], "type": "negative", "answer": ""}
+{"query": "what is the company income tax rate on bank profits", "relevant_ids": [], "type": "negative", "answer": ""}
+{"query": "what are the listing requirements on the Nigerian Exchange", "relevant_ids": [], "type": "negative", "answer": ""}
+{"query": "what is the national minimum wage in Nigeria", "relevant_ids": [], "type": "negative", "answer": ""}

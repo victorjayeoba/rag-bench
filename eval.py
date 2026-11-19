@@ -8,7 +8,8 @@ import argparse
 import datetime as dt
 from pathlib import Path
 
-from ragbench import CONFIGS, by_type, head_to_head, load_queries, run_config
+from ragbench import (CONFIGS, by_type, head_to_head, load_queries,
+                      refusal_separation, run_config)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--docs", type=Path, default=Path("data/docs"))
@@ -52,6 +53,19 @@ if A in rows and B in rows:
         if qs:
             L.append(f"**Only `{lbl}` found these:**")
             L += [f"- {q}" for q in qs] + [""]
+
+# Can it refuse? Only answerable if negatives score lower than answerables.
+if any(q.get("type") == "negative" for q in queries):
+    L += ["", "## Refusal — can it tell it does not know?", "",
+          "| config | mean score, answerable | mean score, negative | best threshold | accuracy | wrong answers | wrong refusals |",
+          "|---|---|---|---|---|---|---|"]
+    for n, r in rows.items():
+        g = refusal_separation(r["per_query"])
+        if g:
+            L.append(f"| {n} | {g['mean_answerable']:.3f} | {g['mean_negative']:.3f} | "
+                     f"{g['threshold']:.3f} | {g['accuracy']:.0%} | {g['false_answers']} | {g['false_refusals']} |")
+    L += ["", "Scores are comparable only *within* a config. `wrong answers` = a question the",
+          "corpus cannot answer that scored high enough to answer anyway — the dangerous one.", ""]
 
 spread = max(r[rk] for r in rows.values()) - min(r[rk] for r in rows.values())
 if spread < 1e-9:
