@@ -17,7 +17,7 @@ a fraction of the install.
 from __future__ import annotations
 
 import argparse
-import json
+import importlib
 import time
 from pathlib import Path
 
@@ -70,6 +70,11 @@ for name in [e.strip() for e in a.extractors.split(",") if e.strip()]:
     if fn is None:
         print(f"{name}: unknown, skipped")
         continue
+    try:
+        importlib.import_module(name)
+    except ImportError:
+        print(f"{name}: not installed -- pip install {name}")
+        continue
     dest = a.out / f"docs-{name}"
     dest.mkdir(parents=True, exist_ok=True)
     chars = pages = ok = 0
@@ -78,31 +83,16 @@ for name in [e.strip() for e in a.extractors.split(",") if e.strip()]:
     for pdf in pdfs:
         try:
             page_texts = fn(pdf)
-        except ImportError as e:
-            print(f"{name}: not installed ({e.name}) -- pip install {e.name}")
-            dest.rmdir() if not any(dest.iterdir()) else None
-            page_texts = None
-            break
         except Exception as e:
             print(f"  ! {name} failed on {pdf.name}: {type(e).__name__}: {e}")
             continue
         text = "\n\n".join(page_texts)
-        # char offset where each page starts, so a chunk can later cite a page
-        offsets, run = [], 0
-        for pt in page_texts:
-            offsets.append(run)
-            run += len(pt) + 2
-        stem = pdf.stem.replace(" ", "_")
-        (dest / f"{stem}.txt").write_text(text, encoding="utf-8")
-        (dest / f"{stem}.pages.json").write_text(
-            json.dumps({"source": pdf.name, "page_starts": offsets}), encoding="utf-8")
+        (dest / f"{pdf.stem.replace(' ', '_')}.txt").write_text(text, encoding="utf-8")
         chars += len(text)
         pages += len(page_texts)
         ok += 1
         if len(text.strip()) < 200:
             empty.append(pdf.name)
-    if page_texts is None:
-        continue
     dt = time.perf_counter() - t0
     report.append((name, ok, pages, chars, dt, empty))
     print(f"{name:12} {ok:3} files  {pages:4} pages  {chars:9,} chars  {dt:6.1f}s"
@@ -110,8 +100,6 @@ for name in [e.strip() for e in a.extractors.split(",") if e.strip()]:
 
 print("\n" + "=" * 68)
 if report:
-    best = max(report, key=lambda r: r[3])
-    print(f"most text extracted: {best[0]} ({best[3]:,} chars)")
     for name, ok, pages, chars, dt, empty in report:
         if empty:
             print(f"\n{name}: produced almost no text for {len(empty)} file(s) -- "

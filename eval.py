@@ -8,8 +8,8 @@ import argparse
 import datetime as dt
 from pathlib import Path
 
-from ragbench import (CONFIGS, by_type, head_to_head, load_queries,
-                      refusal_separation, run_config)
+from ragbench import (CONFIGS, _shared_embedder, by_type, head_to_head,
+                      load_queries, refusal_separation, run_config)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--docs", type=Path, default=Path("data/docs"))
@@ -25,9 +25,9 @@ rows = {n: run_config(c, a.docs, queries, a.k, a.embedder) for n, c in CONFIGS.i
 
 rk, pk, ak = f"recall@{a.k}", f"precision@{a.k}", f"answer@{a.k}"
 types = sorted({q.get("type", "untyped") for q in queries})
-L = [f"# Retrieval ablation", "",
+L = ["# Retrieval ablation", "",
      f"- **{len(queries)}** labelled queries · k={a.k} · embedder=`{a.embedder}` · {dt.date.today()}",
-     f"- query types: " + ", ".join(f"`{t}` ({sum(1 for q in queries if q.get('type','untyped')==t)})" for t in types),
+     "- query types: " + ", ".join(f"`{t}` ({sum(1 for q in queries if q.get('type','untyped')==t)})" for t in types),
      "", "## Overall", "",
      f"| config | chunks | {ak} | {rk} | MRR |", "|---|---|---|---|---|"]
 for n, r in rows.items():
@@ -80,7 +80,6 @@ a.out.write_text(out, encoding="utf-8")
 print(out)
 print(f"wrote {a.out}")
 
-from ragbench import _EMB_CACHE
-emb = _EMB_CACHE.get(a.embedder)
-if emb is not None and hasattr(emb, "usage"):
+emb = _shared_embedder(a.embedder)
+if hasattr(emb, "usage"):
     print(emb.usage())

@@ -14,7 +14,8 @@ import json
 import math
 import re
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -35,7 +36,6 @@ class Chunk:
     id: str          # "handbook.md#3"
     doc: str         # "handbook.md"  <- ground truth is matched at this level
     text: str
-    meta: dict = field(default_factory=dict)
 
 
 def chunk_doc(doc: str, text: str, size: int = 900, overlap: int = 150) -> list[Chunk]:
@@ -103,7 +103,6 @@ class DenseIndex:
     # ponytail: brute-force matmul. Fine to ~1e5 chunks; swap in FAISS/pgvector
     # only once you have measured that this is the bottleneck.
     def __init__(self, chunks: list[Chunk], embedder):
-        self.chunks = chunks
         self.m = embedder([c.text for c in chunks])
         self.embedder = embedder
 
@@ -118,7 +117,7 @@ class BM25Index:
     """Okapi BM25. ~25 lines, so no dependency earns its place here."""
 
     def __init__(self, chunks: list[Chunk], k1: float = 1.5, b: float = 0.75):
-        self.chunks, self.k1, self.b = chunks, k1, b
+        self.k1, self.b = k1, b
         self.docs = [Counter(tokenize(c.text)) for c in chunks]
         self.lens = np.array([sum(d.values()) for d in self.docs], dtype=np.float32)
         self.avgdl = float(self.lens.mean()) if len(self.lens) else 0.0
@@ -230,22 +229,6 @@ CONFIGS: dict[str, dict] = {
     "overlap-300":  {"retrieval": "hybrid", "chunk": 600, "overlap": 300},
 }
 
-class SentenceTransformerEmbedder:
-    """Real dense embeddings, local, no API key. ~90MB model download on first use."""
-
-    def __init__(self, model: str = "sentence-transformers/all-MiniLM-L6-v2"):
-        try:
-            from sentence_transformers import SentenceTransformer
-        except ImportError:
-            raise SystemExit(
-                "needs sentence-transformers:  pip install sentence-transformers\n"
-                "(or run with --embedder hash for the offline default)")
-        self.m = SentenceTransformer(model)
-
-    def __call__(self, texts: list[str]) -> np.ndarray:
-        return self.m.encode(texts, normalize_embeddings=True, show_progress_bar=False)
-
-
 class OpenAIEmbedder:
     """OpenAI embeddings with a disk cache.
 
@@ -301,21 +284,14 @@ class OpenAIEmbedder:
                 f"~{est:,} tokens billed this run")
 
 
-EMBEDDERS = {"hash": HashEmbedder, "minilm": SentenceTransformerEmbedder,
-             "openai": OpenAIEmbedder}
-# Add real ones here, e.g.:
-#   EMBEDDERS["openai"] = lambda: OpenAIEmbedder("text-embedding-3-small")
+EMBEDDERS = {"hash": HashEmbedder, "openai": OpenAIEmbedder}
 # Any callable taking list[str] -> (n, d) L2-normalised array works.
 
 
-_EMB_CACHE: dict = {}
-
-
+@lru_cache(maxsize=None)
 def _shared_embedder(name: str):
     """One instance per process, so the disk cache and usage counters add up."""
-    if name not in _EMB_CACHE:
-        _EMB_CACHE[name] = EMBEDDERS[name]()
-    return _EMB_CACHE[name]
+    return EMBEDDERS[name]()
 
 
 def run_config(cfg: dict, docs_dir: Path, queries: list[dict], k: int,
@@ -339,12 +315,7 @@ def run_config(cfg: dict, docs_dir: Path, queries: list[dict], k: int,
         else:
             hits = rrf([dense.search(q["query"], k * 2), bm25.search(q["query"], k * 2)], k)
         texts = [chunks[i].text for i, _ in hits]
-        docs = [chunks[i].doc for i, _ in hits]
-        seen, ordered = set(), []
-        for d in docs:                       # dedupe, keep best rank per doc
-            if d not in seen:
-                seen.add(d)
-                ordered.append(d)
+        ordered = list(dict.fromkeys(chunks[i].doc for i, _ in hits))  # keeps best rank
         relevant = set(q["relevant_ids"])
         r, p, m = (recall_at_k(ordered, relevant, k),
                    precision_at_k(ordered, relevant, k),
@@ -392,8 +363,7 @@ def refusal_separation(per_query: list[dict]) -> dict | None:
     return {"threshold": th, "accuracy": correct / (len(pos) + len(neg)),
             "mean_answerable": sum(pos) / len(pos), "mean_negative": sum(neg) / len(neg),
             "false_answers": sum(1 for s in neg if s >= th),
-            "false_refusals": sum(1 for s in pos if s < th),
-            "n_pos": len(pos), "n_neg": len(neg)}
+            "false_refusals": sum(1 for s in pos if s < th)}
 
 
 def by_type(per_query: list[dict], key: str = "recall") -> dict[str, float]:
