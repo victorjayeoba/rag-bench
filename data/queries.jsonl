@@ -1,0 +1,16 @@
+{"query": "how many days of annual leave do I get", "relevant_ids": ["leave-policy.md"]}
+{"query": "can I carry unused holiday into next year", "relevant_ids": ["leave-policy.md"]}
+{"query": "do I need a doctor's note for being off sick", "relevant_ids": ["leave-policy.md"]}
+{"query": "how long is paid parental leave for a primary caregiver", "relevant_ids": ["leave-policy.md"]}
+{"query": "what is the deadline for submitting an expense claim", "relevant_ids": ["expenses.md"]}
+{"query": "do I need a receipt for a small purchase", "relevant_ids": ["expenses.md"]}
+{"query": "what is the hotel spend limit in Lagos", "relevant_ids": ["expenses.md"]}
+{"query": "when will my reimbursement actually be paid", "relevant_ids": ["expenses.md"]}
+{"query": "when does IT set up a laptop for someone starting", "relevant_ids": ["onboarding.md"]}
+{"query": "how long is probation", "relevant_ids": ["onboarding.md"]}
+{"query": "what do I need to bring to get a building access card", "relevant_ids": ["onboarding.md"]}
+{"query": "is MFA required on my accounts", "relevant_ids": ["security.md"]}
+{"query": "minimum password length", "relevant_ids": ["security.md"]}
+{"query": "my laptop was stolen, what do I do", "relevant_ids": ["security.md", "onboarding.md"]}
+{"query": "can I keep confidential files in my personal Google Drive", "relevant_ids": ["security.md"]}
+{"query": "what should I do about a suspicious email", "relevant_ids": ["security.md"]}
