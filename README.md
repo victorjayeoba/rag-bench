@@ -45,6 +45,9 @@ question could not be tested at all. Labelling paraphrase queries that deliberat
 That caveat is the point of the tool: you cannot know which retrieval setup wins on
 *your* documents by reading blog posts. You measure it.
 
+**[ARCHITECTURE.md](ARCHITECTURE.md)** — how it fits together, and why `answer@k`
+exists alongside `recall@k`.
+
 ## Quickstart
 
 ```bash
