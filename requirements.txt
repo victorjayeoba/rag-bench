@@ -1,1 +1,5 @@
 numpy>=1.24
+
+# Optional, for a real dense leg. The default `hash` embedder needs neither.
+#   pip install openai                   -> --embedder openai   (needs OPENAI_API_KEY)
+#   pip install sentence-transformers    -> --embedder minilm   (offline, pulls torch)

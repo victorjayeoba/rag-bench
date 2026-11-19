@@ -63,3 +63,8 @@ a.out.parent.mkdir(parents=True, exist_ok=True)
 a.out.write_text(out, encoding="utf-8")
 print(out)
 print(f"wrote {a.out}")
+
+from ragbench import _EMB_CACHE
+emb = _EMB_CACHE.get(a.embedder)
+if emb is not None and hasattr(emb, "usage"):
+    print(emb.usage())

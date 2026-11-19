@@ -10,29 +10,37 @@ RAG work tunes prompts against a retrieval ceiling nobody measured.
 
 ## Results on the sample corpus
 
-10 policy documents, 16 hand-labelled queries, k=3:
+10 policy documents, **32 hand-labelled queries** — 14 `keyword` (reusing document
+vocabulary) and 18 `paraphrase` (deliberately avoiding it) — k=3, weak `hash`
+embedder:
 
-| config | recall@3 | precision@3 | MRR | vs baseline |
+| config | overall recall@3 | `keyword` | `paraphrase` | MRR |
 |---|---|---|---|---|
-| baseline-dense | 0.875 | 0.312 | 0.635 | — |
-| **bm25-only** | **1.000** | **0.417** | **0.969** | **+12.5 pts** |
-| hybrid-rrf | 0.875 | 0.312 | 0.750 | +0.0 pts |
-| small-chunks (400/80) | 0.875 | 0.365 | 0.781 | +0.0 pts |
-| large-chunks (1600/200) | 0.875 | 0.312 | 0.750 | +0.0 pts |
+| baseline-dense | 0.688 | 1.000 | 0.444 | 0.578 |
+| **bm25-only** | **0.750** | 1.000 | **0.556** | **0.667** |
+| hybrid-rrf | 0.688 | 1.000 | 0.444 | 0.599 |
+| small-chunks (400/80) | 0.750 | 1.000 | 0.556 | 0.656 |
+| large-chunks (1600/200) | 0.688 | 1.000 | 0.444 | 0.599 |
 
-Two things worth noticing:
+**The per-type split is the whole point.** Every config scores a perfect 1.000 on
+keyword queries — that half of the suite is saturated and measures nothing. All the
+signal is in the paraphrase column, where scores sit at 0.44–0.56.
 
-1. **BM25 wins outright**, and by a wide margin on MRR. These are short, keyword-ish
-   questions over a small corpus where the answer usually shares vocabulary with the
-   query. Dense retrieval has no advantage to exploit here.
-2. **Hybrid fusion made things worse than BM25 alone.** Blending a strong retriever
-   with a weak one drags the strong one down. "Hybrid is better" is not a law.
+An overall average would have hidden that completely. If you only ever report one
+mean, you cannot tell a retriever that is good from one that is being handed easy
+questions.
 
-> **Read result 1 honestly.** The default embedder is `HashEmbedder` — a deterministic
-> hashed bag-of-words, chosen so the repo runs with no API key and no model download.
-> It is deliberately weak. A real embedding model would very likely close most of that
-> gap. **This table measures the harness, not the state of the art.** Swap in a real
-> embedder before drawing conclusions about your own stack.
+The first version of this query set made exactly that mistake: every query reused
+document vocabulary, so BM25 was guaranteed to win and the "hybrid always wins"
+question could not be tested at all. Labelling paraphrase queries that deliberately
+*avoid* document wording is what made the benchmark able to answer anything.
+
+> **Read this honestly.** These numbers use `HashEmbedder` — a deterministic hashed
+> bag-of-words, chosen so the repo runs with no API key and no model download. It is
+> deliberately weak, so the dense leg is handicapped and hybrid inherits that
+> handicap. **This table measures the harness, not the state of the art.** Re-run with
+> `--embedder openai` or `--embedder minilm` before drawing any conclusion about dense
+> vs sparse vs hybrid on your own stack.
 
 That caveat is the point of the tool: you cannot know which retrieval setup wins on
 *your* documents by reading blog posts. You measure it.
@@ -76,18 +84,33 @@ A flat column is not a good result, it is **no result**. The first version of th
 scored 1.000 everywhere with 4 documents at k=5 — retrieving 5 chunks from 4 documents
 is not a test. Lower `k`, add distractor documents, or label harder queries.
 
-## Adding a real embedder
+## Real embedders
 
-Any callable `list[str] -> (n, d)` L2-normalised array works:
+The default `hash` embedder is deliberately weak so the repo runs offline. For
+numbers you can act on, use a real one:
 
-```python
-# ragbench.py
-EMBEDDERS["openai"] = lambda: OpenAIEmbedder("text-embedding-3-small")
+```bash
+pip install openai
+export OPENAI_API_KEY=...          # Windows: $env:OPENAI_API_KEY="..."
+python eval.py --embedder openai
 ```
 
 ```bash
-python eval.py --embedder openai
+pip install sentence-transformers  # offline, no key, pulls torch (~2GB)
+python eval.py --embedder minilm
 ```
+
+**Embeddings are cached to `.embcache.json`**, keyed on model + exact text. You
+will run this many times while tuning configs; without the cache every run
+re-embeds the corpus and bills you again. Reruns are free and instant. The run
+prints what it actually sent:
+
+```
+text-embedding-3-small: 48 embedded, 112 from cache, ~9,400 tokens billed this run
+```
+
+Any callable `list[str] -> (n, d)` L2-normalised array works, so adding a
+provider is one line in `EMBEDDERS`.
 
 ## Adding a config
 

@@ -214,10 +214,76 @@ class SentenceTransformerEmbedder:
         return self.m.encode(texts, normalize_embeddings=True, show_progress_bar=False)
 
 
-EMBEDDERS = {"hash": HashEmbedder, "minilm": SentenceTransformerEmbedder}
+class OpenAIEmbedder:
+    """OpenAI embeddings with a disk cache.
+
+    The cache exists because you will run eval.py many times while tuning
+    configs, and every run would otherwise re-embed the whole corpus and pay
+    for it again. Keyed on model + exact text, so it is safe across runs.
+    """
+
+    def __init__(self, model: str = "text-embedding-3-small",
+                 cache_path: str = ".embcache.json", batch: int = 256):
+        try:
+            from openai import OpenAI
+        except ImportError:
+            raise SystemExit("needs the openai package:  pip install openai")
+        import os
+        if not os.environ.get("OPENAI_API_KEY"):
+            raise SystemExit("set OPENAI_API_KEY in your environment first")
+        self.client = OpenAI()
+        self.model, self.batch = model, batch
+        # ponytail: whole cache held in memory as one JSON file. Fine for
+        # thousands of chunks; move to sqlite if it stops fitting.
+        self.path = Path(cache_path)
+        self.cache = json.loads(self.path.read_text()) if self.path.exists() else {}
+        self.sent = self.hits = self.chars = 0
+
+    def _key(self, text: str) -> str:
+        return hashlib.sha1(f"{self.model}::{text}".encode()).hexdigest()
+
+    def __call__(self, texts: list[str]) -> np.ndarray:
+        todo = []
+        for t in texts:
+            k = self._key(t)
+            if k in self.cache:
+                self.hits += 1
+            elif k not in {self._key(x) for x in todo}:
+                todo.append(t)
+        for i in range(0, len(todo), self.batch):
+            part = todo[i:i + self.batch]
+            resp = self.client.embeddings.create(model=self.model, input=part)
+            for text, item in zip(part, resp.data):
+                self.cache[self._key(text)] = item.embedding
+            self.sent += len(part)
+            self.chars += sum(len(x) for x in part)
+        if todo:
+            self.path.write_text(json.dumps(self.cache))
+        m = np.array([self.cache[self._key(t)] for t in texts], dtype=np.float32)
+        norms = np.linalg.norm(m, axis=1, keepdims=True)
+        return m / np.maximum(norms, 1e-9)
+
+    def usage(self) -> str:
+        est = self.chars // 4          # rough: ~4 chars per token
+        return (f"{self.model}: {self.sent} embedded, {self.hits} from cache, "
+                f"~{est:,} tokens billed this run")
+
+
+EMBEDDERS = {"hash": HashEmbedder, "minilm": SentenceTransformerEmbedder,
+             "openai": OpenAIEmbedder}
 # Add real ones here, e.g.:
 #   EMBEDDERS["openai"] = lambda: OpenAIEmbedder("text-embedding-3-small")
 # Any callable taking list[str] -> (n, d) L2-normalised array works.
+
+
+_EMB_CACHE: dict = {}
+
+
+def _shared_embedder(name: str):
+    """One instance per process, so the disk cache and usage counters add up."""
+    if name not in _EMB_CACHE:
+        _EMB_CACHE[name] = EMBEDDERS[name]()
+    return _EMB_CACHE[name]
 
 
 def run_config(cfg: dict, docs_dir: Path, queries: list[dict], k: int,
@@ -226,7 +292,7 @@ def run_config(cfg: dict, docs_dir: Path, queries: list[dict], k: int,
     if not chunks:
         raise SystemExit(f"no .md/.txt files found under {docs_dir}")
     mode = cfg.get("retrieval", "dense")
-    embedder = EMBEDDERS[embedder_name]()
+    embedder = _shared_embedder(embedder_name)
     dense = DenseIndex(chunks, embedder) if mode in {"dense", "hybrid"} else None
     bm25 = BM25Index(chunks) if mode in {"bm25", "hybrid"} else None
 
