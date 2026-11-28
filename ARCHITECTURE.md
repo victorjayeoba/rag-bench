@@ -29,7 +29,7 @@ flowchart TD
 
     CFG["CONFIGS<br/><i>a dict, not subclasses</i>"]
     EMB["Embedder<br/><i>hash │ openai │ minilm</i>"]
-    CACHE[("​.embcache.json<br/><i>keyed: model + text</i>")]
+    CACHE[(".embcache.json<br/><i>keyed: model + text</i>")]
 
     DOCS --> CHUNK
     Q -.labels.-> METRIC_A
@@ -112,12 +112,12 @@ finally visible as a number.
 
 ## Metrics
 
-| metric | reads | answers |
-|---|---|---|
-| `recall@k` | document names | what share of relevant documents reached the top k |
-| `precision@k` | document names | what share of what we returned was relevant |
-| `MRR` | document names | how high up the first relevant document landed |
-| `answer@k` | **chunk texts** | **did the literal answer text survive intact in a top-k chunk** |
+| metric          | reads                 | answers                                                               |
+| --------------- | --------------------- | --------------------------------------------------------------------- |
+| `recall@k`    | document names        | what share of relevant documents reached the top k                    |
+| `precision@k` | document names        | what share of what we returned was relevant                           |
+| `MRR`         | document names        | how high up the first relevant document landed                        |
+| `answer@k`    | **chunk texts** | **did the literal answer text survive intact in a top-k chunk** |
 
 `precision@k` divides by *what was actually returned*, not by `k` — after per-document
 dedup you often cannot return `k` distinct documents, and dividing by `k` punishes
@@ -132,11 +132,11 @@ failure, not an undefined value.
 Each family holds the other variables fixed. Change one thing at a time or you cannot
 attribute the difference to anything.
 
-| family | varies | fixed |
-|---|---|---|
-| retrieval | `dense` · `bm25` · `hybrid-rrf` | chunking at 900/150 |
-| chunk size | 300 · 600 · 1200 · 2400 | retrieval at hybrid |
-| overlap | 0 · 300 | size at 600, retrieval at hybrid |
+| family     | varies                                  | fixed                            |
+| ---------- | --------------------------------------- | -------------------------------- |
+| retrieval  | `dense` · `bm25` · `hybrid-rrf` | chunking at 900/150              |
+| chunk size | 300 · 600 · 1200 · 2400              | retrieval at hybrid              |
+| overlap    | 0 · 300                                | size at 600, retrieval at hybrid |
 
 ---
 
