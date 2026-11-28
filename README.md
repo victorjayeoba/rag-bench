@@ -8,6 +8,10 @@ Built because retrieval recall is the **ceiling on your whole system**: if the r
 chunk never reaches the context window, no model and no prompt can recover it. Most
 RAG work tunes prompts against a retrieval ceiling nobody measured.
 
+Used to choose the retrieval design of
+[cbn-assistant](https://github.com/victorjayeoba/cbn-assistant), a cited Q&A
+assistant over Central Bank of Nigeria regulations.
+
 ## Results
 
 Generated, never hand-written: **[results/ablation.md](results/ablation.md)** —
