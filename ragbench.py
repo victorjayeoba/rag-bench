@@ -284,7 +284,22 @@ class OpenAIEmbedder:
                 f"~{est:,} tokens billed this run")
 
 
-EMBEDDERS = {"hash": HashEmbedder, "openai": OpenAIEmbedder}
+class MiniLMEmbedder:
+    """all-MiniLM-L6-v2 run locally: a real dense leg with no key and no bill."""
+
+    def __init__(self, model: str = "sentence-transformers/all-MiniLM-L6-v2"):
+        try:
+            from sentence_transformers import SentenceTransformer
+        except ImportError:
+            raise SystemExit("needs sentence-transformers:  pip install sentence-transformers")
+        self.model = SentenceTransformer(model)
+
+    def __call__(self, texts: list[str]) -> np.ndarray:
+        return self.model.encode(texts, normalize_embeddings=True,
+                                 convert_to_numpy=True).astype(np.float32)
+
+
+EMBEDDERS = {"hash": HashEmbedder, "openai": OpenAIEmbedder, "minilm": MiniLMEmbedder}
 # Any callable taking list[str] -> (n, d) L2-normalised array works.
 
 
