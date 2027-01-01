@@ -182,8 +182,10 @@ def _norm(t: str) -> str:
     return " ".join(t.lower().split())
 
 
-def answer_in_context(retrieved_texts: list[str], answer: str, k: int) -> float:
+def answer_in_context(retrieved_texts: list[str], answer: str | list[str], k: int) -> float:
     """1.0 if the literal answer text survives inside any top-k chunk.
+
+    Pass a list when the corpus words the same answer more than one way.
 
     Document-level labels cannot measure chunking -- a bigger chunk is simply
     more likely to belong to the right document. This checks the answer is
@@ -195,8 +197,8 @@ def answer_in_context(retrieved_texts: list[str], answer: str, k: int) -> float:
     """
     if not answer:
         return float("nan")
-    a = _norm(answer)
-    return 1.0 if any(a in _norm(t) for t in retrieved_texts[:k]) else 0.0
+    wanted = [_norm(a) for a in ([answer] if isinstance(answer, str) else answer)]
+    return 1.0 if any(a in _norm(t) for t in retrieved_texts[:k] for a in wanted) else 0.0
 
 
 def mrr(retrieved_docs: list[str], relevant: set[str]) -> float:

@@ -1,7 +1,7 @@
 """One runnable check. `python test_ragbench.py` -- no pytest needed."""
 from pathlib import Path
 
-from ragbench import (BM25Index, Chunk, DenseIndex, HashEmbedder, chunk_doc,
+from ragbench import (BM25Index, Chunk, DenseIndex, HashEmbedder, answer_in_context, chunk_doc,
                       mrr, precision_at_k, recall_at_k, rrf)
 
 
@@ -18,6 +18,13 @@ def test_metrics():
     # recall is monotonic non-decreasing in k
     rr = [recall_at_k(r, {"c.md"}, k) for k in range(1, 4)]
     assert rr == sorted(rr)
+
+
+def test_answer_wordings():
+    texts = ["kept for five years", "no answer here"]
+    assert answer_in_context(texts, "five years", 2) == 1.0
+    assert answer_in_context(texts, ["60 months", "five years"], 2) == 1.0
+    assert answer_in_context(texts, ["60 months"], 2) == 0.0
 
 
 def test_chunking():
