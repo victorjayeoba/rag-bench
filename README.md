@@ -34,11 +34,33 @@ Committed run: 40 labelled queries on the sample corpus, k=3, local `all-MiniLM-
 > The sample corpus is 10 short documents, so dense-only can look perfect here.
 > Point the harness at a real corpus before choosing a retriever.
 
+### On real CBN documents
+
+The sample corpus flatters hybrid search. This is the same embedder and k on 8 real
+Central Bank of Nigeria PDFs, with 62 labelled queries:
+
+| | BM25 only | hybrid (RRF) | dense only |
+|---|---|---|---|
+| answer@3, keyword queries (12) | 0.833 | 0.750 | 0.667 |
+| answer@3, paraphrase queries (30) | 0.367 | 0.567 | 0.533 |
+| answer@3, replaced-rule queries (12) | 0.167 | 0.750 | 0.833 |
+| unanswerable queries it answered anyway (of 8) | 6 | 8 | 7 |
+
+- **Hybrid falls from 0.889 to 0.567 on paraphrases.** It beats dense by one query
+  out of 30, which is a tie.
+- **Old rules come back beside new ones.** On 4 of the 12 replaced-rule queries,
+  hybrid's top 3 held both the old limit and the new one. `eval.py` does not report
+  this yet. It was counted separately, using the `outdated` field in the queries file.
+- **This is a small test.** Scores move a lot with how the queries are worded.
+
+Full run: [results/cbn-ablation.md](results/cbn-ablation.md). Queries and answers:
+[data/cbn-queries.jsonl](data/cbn-queries.jsonl). The PDFs are not in this repo.
+
 ## Quickstart
 
 ```bash
 pip install -r requirements.txt
-python test_ragbench.py     # 5 checks, no pytest needed
+python test_ragbench.py     # 6 checks, no pytest needed
 python eval.py              # writes results/ablation.md
 ```
 
